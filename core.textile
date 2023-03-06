@@ -185,3 +185,81 @@ fetch("http://127.0.0.1:8000/api/group/", requestOptions)
 
 ### Удаление группы
 Вместо полного удаления группы из БД подразумевается проставление is_active = False, через PUT запрос
+
+## Связь пользователя с группой
+
+### Создание связи
+При создании группы автоматически создается между группой и пользователем, создавшим ее.
+
+Для добавления связей между пользователем и группой необходимо направить POST запрос на адрес "/api/user_group_relation/create/", содержащий id пользователя и группы, например:
+<pre><code>{
+    "user": 3,
+    "group": 4
+}</code></pre>
+
+Пример на JS:
+<pre><code>var myHeaders = new Headers();
+myHeaders.append("Authorization", "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNjc4MTc2MjQ0LCJqdGkiOiIyMWViMzlhMzVhZGI0Yzg4OWQzN2M1MzYzY2FhYzRlMCIsInVzZXJfaWQiOjF9.6OC3LXE_l2h2QQrYSBkAg_XlIaS2dfqip18Zb_JaF2g");
+
+var formdata = new FormData();
+formdata.append("user", "3");
+formdata.append("group", "4");
+
+var requestOptions = {
+  method: 'POST',
+  headers: myHeaders,
+  body: formdata,
+  redirect: 'follow'
+};
+
+fetch("http://127.0.0.1:8000/api/user_group_relation/create/", requestOptions)
+  .then(response => response.text())
+  .then(result => console.log(result))
+  .catch(error => console.log('error', error));</code></pre>
+
+### Получение списка пользователей группы
+Для получения списка пользователей привязанных к группе необходимо направить запрос на "/api/user_group_relation/<int:group_id>/users/", где group_id - id группы.
+
+Пример запроса на JS:
+<pre><code>var myHeaders = new Headers();
+myHeaders.append("Authorization", "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNjc4MTc2MjQ0LCJqdGkiOiIyMWViMzlhMzVhZGI0Yzg4OWQzN2M1MzYzY2FhYzRlMCIsInVzZXJfaWQiOjF9.6OC3LXE_l2h2QQrYSBkAg_XlIaS2dfqip18Zb_JaF2g");
+
+var formdata = new FormData();
+
+var requestOptions = {
+  method: 'GET',
+  headers: myHeaders,
+  body: formdata,
+  redirect: 'follow'
+};
+
+fetch("http://127.0.0.1:8000/api/user_group_relation/4/users/", requestOptions)
+  .then(response => response.text())
+  .then(result => console.log(result))
+  .catch(error => console.log('error', error));</code></pre>
+
+Пример ответа:
+<pre><code>[
+    {
+        "user": {
+            "first_name": "",
+            "last_name": "",
+            "username": "nur"
+        },
+        "group": 4
+    },
+    {
+        "user": {
+            "first_name": "",
+            "last_name": "",
+            "username": "ilukha"
+        },
+        "group": 4
+    }
+]</code></pre>
+
+### Детальная информация по привязке группы к пользователю
+Для получения детальной информации по группе необходимо направить GET запрос на "api/user_group_relation/<int:pk>/", где pk - id связи пользователь-группа
+
+### Удаление привязки группы к пользователю
+Для удаления связки группа-пользователь необходимо направить DELETE запрос на "api/user_group_relation/<int:pk>/", где pk - id связи пользователь-группа
